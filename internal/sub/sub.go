@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"compress/zlib"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/hex"
@@ -145,9 +146,28 @@ func shareLinksRule(u model.User, servers []Server, userAgent string, o Override
 		anytls: AnyTLSLinkFor(userAgent), trusttunnel: trustTunnelLinkFor(userAgent), vlessEnc: VLESSEncLinkFor(userAgent),
 		dropPinned: dropPinned})
 	var links []string
+
+	links = append(links, "#name: ☁️ Nodeway - VPN\n#refresh: 1h")
+
 	for _, srv := range servers {
 		links = append(links, shareLinks(u, srv, f)...)
 	}
+
+	// 1. Вычисляем SHA-256 хеш (возвращает [32]byte)
+	hash := sha256.Sum256([]byte(u.UUID))
+	// 2. Кодируем полученные байты в hex-строку
+	result := hex.EncodeToString(hash[:])
+
+	//links = append(links, "olcrtc://wbstream?vp8channel@nodeway#"+result+"$UK Обход списков (WB)")
+
+	//links = append(links, "olcrtc://telemost?vp8channel@07339722921845#"+result+"$RU Обход списков (YA)")
+	//links = append(links, "olcrtc://telemost?vp8channel@25012798234647#"+result+"$UK Обход списков (YA)")
+
+	links = append(links, "olcrtc://jitsi?datachannel@https://meet.egovm.ru/hl2mpru#"+result+"$🇬🇧 Обход списков · RT")
+	links = append(links, "olcrtc://vkcalls?vp8channel@https://vk.ru/call/join/HIoSWRRFsEbKoY5seAakK6LH0nLld3PxPSDAjTqiCuM#"+result+"$🇬🇧 Обход списков · VK")
+	//links = append(links, "olcrtc://salutejazz?datachannel@lagtgs:bcvlcgdm#"+result+"$RU Обход списков (Sber)")
+	//links = append(links, "olcrtc://jitsi?datachannel@https://meet.mamba.group/nodeway#"+result+"$UK Обход списков (MB)")
+
 	return links
 }
 
